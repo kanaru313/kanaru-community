@@ -82,6 +82,7 @@ export 'src/widgets/k_skeleton_line.dart';
 export 'src/widgets/k_modal_button.dart';
 export 'src/widgets/k_row_edges.dart';
 export 'src/widgets/k_ruler.dart' show KRuler;
+export 'src/widgets/k_slider.dart';
 export 'src/widgets/k_picker_field.dart';
 export 'src/widgets/k_progress_bar.dart';
 export 'src/widgets/k_segmented.dart';

@@ -40,6 +40,7 @@ class _VolumeControlState extends ConsumerState<VolumeControl> {
     final l10n = AppLocalizations.of(context);
     final volume = ref.watch(volumeSettingProvider);
     final muted = volume == 0;
+    final before = ref.watch(volumeBeforeMuteSettingProvider);
     return Listener(
       onPointerSignal: _onScroll,
       child: Row(
@@ -52,19 +53,20 @@ class _VolumeControlState extends ConsumerState<VolumeControl> {
           ),
           SizedBox(
             width: VolumeControl.sliderWidth,
-            child: SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                trackHeight: 4,
-                thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
-                overlayShape: SliderComponentShape.noOverlay,
-              ),
-              child: Slider(
-                value: volume.toDouble(),
-                max: 100,
-                semanticFormatterCallback: (v) => '${v.round()}%',
-                label: l10n.playbackVolume,
-                onChanged: (v) => _set(v.round()),
-              ),
+            child: KSlider(
+              value: volume.toDouble(),
+              max: 100,
+              density: KSliderDensity.compact,
+              // The outer listener owns the wheel (it also covers the mute
+              // button and unmutes from the level before the mute).
+              wheel: false,
+              // A click here must not take the arrow keys from the player.
+              focusOnClick: false,
+              stepFrom: muted ? before?.toDouble() : null,
+              keyStep: 5,
+              semanticLabel: l10n.playbackVolume,
+              valueToText: (v) => '${v.round()}%',
+              onChanged: (v) => _set(v.round()),
             ),
           ),
         ],
