@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kanaru/src/database/database.dart';
 import 'package:kanaru/src/library/data/browse/album_artist_queries.dart';
 import 'package:kanaru/src/library/data/browse/song_ids_query.dart';
+import 'package:kanaru/src/library/domain/browse/browse_items.dart';
 import 'package:kanaru/src/library/domain/browse/list_sort.dart';
 import 'package:kanaru/src/library/domain/browse/sort_order.dart';
 import 'package:kanaru/src/library/domain/browse/song_scope.dart';
@@ -61,11 +62,18 @@ void main() {
           reason: '$plan',
         );
       }
-      // The one scan is the artist rows themselves; tracks are probed by
-      // rowid and tested for `lib` there, never walked by status.
-      expect(plan.where((d) => d.startsWith('SCAN')), [
-        'SCAN ta USING INDEX sqlite_autoindex_track_artists_1',
+      // The songs drive it in table order, the names are looked up per song;
+      // the other way round every name jumps to another page of `tracks`.
+      expect(plan.take(3), [
+        'SCAN t USING INDEX tracks_visible',
+        'SEARCH ta USING INDEX track_artists_track (track_id=?)',
+        'USE TEMP B-TREE FOR GROUP BY',
       ], reason: '$plan');
+      expect(
+        plan.where((d) => d.startsWith('SCAN')),
+        hasLength(1),
+        reason: '$plan',
+      );
       expect(
         plan.any((d) => d.contains('tracks_status')),
         isFalse,
@@ -73,6 +81,33 @@ void main() {
       );
     },
   );
+
+  test('composers and album artists are read in key order', () async {
+    for (final (role, table) in [
+      (ArtistRole.composer, 'track_composers'),
+      (ArtistRole.albumArtist, 'track_album_artists'),
+    ]) {
+      final plan = await _plan(db, artistSummariesQuery(role: role));
+      expect(plan.take(2), [
+        'SCAN ta USING INDEX sqlite_autoindex_${table}_1',
+        'SEARCH t USING INTEGER PRIMARY KEY (rowid=?)',
+      ], reason: '$role $plan');
+      expect(
+        plan,
+        isNot(contains('USE TEMP B-TREE FOR GROUP BY')),
+        reason: '$role $plan',
+      );
+    }
+  });
+
+  test('a key list drives the artists it names', () async {
+    final plan = await _plan(db, artistSummariesQuery(onlyKeys: ['a', 'b']));
+    expect(
+      plan.first,
+      'SEARCH ta USING INDEX sqlite_autoindex_track_artists_1 (artist_key=?)',
+      reason: '$plan',
+    );
+  });
 
   test('own albums use the album key index, not the status index', () async {
     final plan = await _plan(db, albumSummariesQuery(ownedBy: 'a'));
