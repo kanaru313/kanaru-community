@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kanaru/src/platform/domain/setting.dart' show writeSetting;
 import 'package:kanaru/src/platform/state/settings_providers.dart';
 import 'package:kanaru/src/playback/state/playback_providers.dart';
+import 'package:kanaru/src/playback/domain/playback_settings.dart';
 import 'package:kanaru/src/playback/state/playback_settings_providers.dart';
 import 'package:kanaru/src/playback/state/player_controller.dart';
 import 'package:kanaru/src/playback/ui/sound/sound_speed_binding.dart';
@@ -24,7 +26,58 @@ class _FailingController extends Fake implements PlayerController {
   }
 }
 
+/// A controller whose speed command ends when the test says, and whose
+/// setting reaches the store 5 ms after that: the setting arrives after the
+/// command is over, the way the real one's does (it does not await the write).
+class _LateSettingController extends Fake implements PlayerController {
+  _LateSettingController(this.store);
+
+  final MemorySettingsStore store;
+  final gate = Completer<void>();
+
+  @override
+  Future<void> setSpeed(double speed) async {
+    await gate.future;
+    Timer(
+      const Duration(milliseconds: 5),
+      () => writeSetting(store, speedSetting, speed),
+    );
+  }
+}
+
 void main() {
+  testWidgets('a setting that arrives late never shows the old speed between', (
+    tester,
+  ) async {
+    final store = MemorySettingsStore();
+    final controller = _LateSettingController(store);
+    await pumpPlain(
+      tester,
+      ProviderScope(
+        overrides: [
+          playerControllerProvider.overrideWithValue(controller),
+          settingsStoreProvider.overrideWithValue(store),
+        ],
+        child: const SoundSpeedBinding(),
+      ),
+    );
+    await tester.tap(find.widgetWithText(KChip, '1.5×'));
+    // Frames pass while the command runs: the page keeps the wanted speed.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(sliderOf(tester).value, 1.5, reason: 'command under way');
+    controller.gate.complete();
+    // The frame right after the command ends: the setting is not there yet
+    // (a wanted speed dropped at once would show the old 1 here).
+    await tester.pump();
+    expect(sliderOf(tester).value, 1.5, reason: 'frame after the command');
+    // The setting arrives before the next frame: no flash of the old one.
+    await tester.pump(const Duration(milliseconds: 10));
+    expect(sliderOf(tester).value, 1.5, reason: 'setting arrived');
+    await tester.pump();
+    expect(store.read(speedSetting.key), 1.5);
+  });
+
   testWidgets(
     'once no command is left the setting wins over the wanted speed',
     (tester) async {

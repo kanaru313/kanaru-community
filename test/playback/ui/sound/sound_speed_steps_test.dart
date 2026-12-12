@@ -80,6 +80,29 @@ void main() {
     },
   );
 
+  testWidgets('a second finger on the held button changes nothing', (
+    tester,
+  ) async {
+    await pumpSteps(tester);
+    final plus = tester.getCenter(find.byType(KHoldRepeat).last);
+    final first = await tester.startGesture(plus, pointer: 1);
+    await tester.pump(const Duration(milliseconds: 600));
+    expect(_field('1.15×'), findsOneWidget);
+    final second = await tester.startGesture(plus, pointer: 2);
+    await tester.pump(const Duration(milliseconds: 50));
+    await second.up();
+    await tester.pump();
+    expect(_field('1.15×'), findsOneWidget, reason: 'no extra step');
+    expect(reports, isEmpty, reason: 'nothing applied while still held');
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(_field('1.2×'), findsOneWidget, reason: 'the hold goes on');
+    await first.up();
+    await tester.pump();
+    expect(reports, [1.2], reason: 'applied once, on the first finger');
+    await tester.pump(const Duration(seconds: 1));
+    expect(reports, [1.2]);
+  });
+
   testWidgets('a drag that starts on the button changes nothing', (
     tester,
   ) async {
