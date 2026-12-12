@@ -47,6 +47,8 @@ extension _KSliderLayers on _KSliderState {
           disabledThumbRadius: r,
         ),
         overlayShape: SliderComponentShape.noOverlay,
+        // Steps are snapped, never drawn as dots.
+        tickMarkShape: SliderTickMarkShape.noTickMark,
         activeTrackColor: scheme.primary,
         inactiveTrackColor: scheme.secondaryContainer,
         thumbColor: scheme.primary,

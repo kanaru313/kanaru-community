@@ -136,6 +136,13 @@ void main() {
       );
     });
 
+    testWidgets('a divided slider draws no tick marks', (tester) async {
+      await _pump(tester, _Harness(log: _Log(), divisions: 15));
+      final theme = tester.widget<SliderTheme>(find.byType(SliderTheme)).data;
+      expect(theme.tickMarkShape, SliderTickMarkShape.noTickMark);
+      expect(tester.widget<Slider>(find.byType(Slider)).divisions, 15);
+    });
+
     testWidgets('compact density keeps the small thumb', (tester) async {
       await _pump(
         tester,
