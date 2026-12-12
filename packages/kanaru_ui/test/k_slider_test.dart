@@ -503,6 +503,61 @@ void main() {
     });
   });
 
+  group('relativeSideways with nothing to scroll', () {
+    Future<_Log> pumpFixed(WidgetTester tester) async {
+      final log = _Log();
+      useWindow(tester, const Size(400, 800));
+      await tester.pumpWidget(
+        host(
+          Center(
+            child: SizedBox(
+              height: 60,
+              child: _Harness(log: log, drag: KSliderDrag.relativeSideways),
+            ),
+          ),
+        ),
+      );
+      return log;
+    }
+
+    Future<void> swipe(WidgetTester tester, Offset step, int times) async {
+      final g = await tester.startGesture(
+        tester.getCenter(find.byType(KSlider)),
+      );
+      for (var i = 0; i < times; i++) {
+        await g.moveBy(step);
+      }
+      await tester.pump();
+      await g.up();
+      await tester.pump();
+    }
+
+    testWidgets('a mostly vertical swipe never changes the value', (
+      tester,
+    ) async {
+      final log = await pumpFixed(tester);
+      await swipe(tester, const Offset(1, 4), 30);
+      await swipe(tester, const Offset(1, -4), 30);
+      await swipe(tester, const Offset(0, 6), 20);
+      expect(log.changed, isEmpty);
+      expect(log.committed, isEmpty);
+    });
+
+    testWidgets('a swipe more sideways than vertical still drags', (
+      tester,
+    ) async {
+      final log = await pumpFixed(tester);
+      await swipe(tester, const Offset(4, 1), 30);
+      expect(log.changed, isNotEmpty);
+    });
+
+    testWidgets('a flat drag still drags', (tester) async {
+      final log = await pumpFixed(tester);
+      await swipe(tester, const Offset(5, 0), 20);
+      expect(log.changed, isNotEmpty);
+    });
+  });
+
   group('inside a bottom sheet', () {
     Future<void> openSheet(WidgetTester tester, _Log log) async {
       useWindow(tester, const Size(400, 800));

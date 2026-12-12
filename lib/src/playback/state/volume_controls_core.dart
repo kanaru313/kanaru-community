@@ -40,10 +40,13 @@ abstract class _VolumeCore extends Notifier<VolumeControlsState> {
     }
     var wanted = state.wanted;
     if (prev != null && !_sameDevice(s, prev.output, prev.min, prev.max)) {
-      // Another output or range: what was asked, and what waits to be sent,
-      // was meant for the old one.
-      _writer.clearQueue();
-      if (wanted?.mode == VolumeMode.system) wanted = null;
+      // Another output or range: the level that was asked, and the one that
+      // waits to be sent, were meant for the old one. A waiting mute is for
+      // the whole stream and still goes out.
+      _writer.dropQueuedLevel();
+      if (wanted?.mode == VolumeMode.system && !_writer.hasQueuedMute) {
+        wanted = null;
+      }
     }
     // While a write is under way the level asked for is newer than any state.
     if (wanted?.mode != VolumeMode.system) _rememberSeen(s);
@@ -71,11 +74,15 @@ abstract class _VolumeCore extends Notifier<VolumeControlsState> {
     scheduleMicrotask(_dropSystemIfUnwatched);
   }
 
-  /// With nobody listening a held state goes stale: forget it (the remembered
-  /// level stays until another output is seen) and read a new one on demand.
+  /// With nobody listening a held state goes stale: forget it and read a new
+  /// one on demand. Left unmuted, the remembered level goes too: what happens
+  /// to the phone's volume after that is not seen, and a step from an old loud
+  /// level would jump. A mute seen while watched keeps its level.
   void _dropSystemIfUnwatched() {
     if (!ref.mounted || _feeds > 0 || _writer.busy) return;
-    if (state.system != null) {
+    final s = state.system;
+    if (s != null) {
+      if (!s.muted) _remembered = null;
       state = (system: null, wanted: state.wanted);
     }
   }

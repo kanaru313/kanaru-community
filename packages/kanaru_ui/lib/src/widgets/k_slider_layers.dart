@@ -154,33 +154,36 @@ extension _KSliderLayers on _KSliderState {
       KSliderDrag.relativeSideways => RawGestureDetector(
         behavior: HitTestBehavior.opaque,
         gestures: {
-          HorizontalDragGestureRecognizer:
-              GestureRecognizerFactoryWithHandlers<
-                HorizontalDragGestureRecognizer
-              >(HorizontalDragGestureRecognizer.new, (r) {
-                r
-                  ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
-                  ..dragStartBehavior = DragStartBehavior.start
-                  // A tap with some jitter is not a drag.
-                  ..onlyAcceptDragOnThreshold = true
-                  ..onStart = (_) {
-                    _begin();
-                    _base = _origin;
-                    _dx = 0;
-                  }
-                  ..onUpdate = (d) {
-                    if (_finger == null) return;
-                    // Distances, not positions: with a second finger down the
-                    // position belongs to the other one.
-                    _dx += d.primaryDelta ?? d.delta.dx;
-                    final perPx = _range / math.max(_width - 2 * _pad, 1);
-                    _emit(_base + _dx * perPx);
-                  }
-                  ..onEnd = (_) {
-                    _end();
-                  }
-                  ..onCancel = _end;
-              }),
+          KSidewaysDragRecognizer:
+              GestureRecognizerFactoryWithHandlers<KSidewaysDragRecognizer>(
+                KSidewaysDragRecognizer.new,
+                (r) {
+                  r
+                    ..gestureSettings = MediaQuery.maybeGestureSettingsOf(
+                      context,
+                    )
+                    ..dragStartBehavior = DragStartBehavior.start
+                    // A tap with some jitter is not a drag.
+                    ..onlyAcceptDragOnThreshold = true
+                    ..onStart = (_) {
+                      _begin();
+                      _base = _origin;
+                      _dx = 0;
+                    }
+                    ..onUpdate = (d) {
+                      if (_finger == null) return;
+                      // Distances, not positions: with a second finger down the
+                      // position belongs to the other one.
+                      _dx += d.primaryDelta ?? d.delta.dx;
+                      final perPx = _range / math.max(_width - 2 * _pad, 1);
+                      _emit(_base + _dx * perPx);
+                    }
+                    ..onEnd = (_) {
+                      _end();
+                    }
+                    ..onCancel = _end;
+                },
+              ),
         },
         child: layer,
       ),

@@ -64,8 +64,15 @@ class SystemVolumeWriter {
     return _loop ??= _run();
   }
 
+  /// A mute or unmute is waiting behind the call in flight.
+  bool get hasQueuedMute => _queue.any((w) => w is SetMuted);
+
   /// Drops the waiting writes (the call in flight still ends).
   void clearQueue() => _queue.clear();
+
+  /// Drops a waiting level only: a mute is for the phone's whole stream, not
+  /// for one output.
+  void dropQueuedLevel() => _queue.removeWhere((w) => w is SetLevel);
 
   void dispose() {
     _disposed = true;

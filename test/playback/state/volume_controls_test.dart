@@ -545,19 +545,40 @@ void main() {
       expect(w.audio.calls, ['step:1', 'mute', 'set:4']);
     });
 
-    test('the remembered level survives the last listener leaving', () async {
+    test('a level seen with the sound on is forgotten when the last '
+        'listener leaves', () async {
       final w = await _world();
       w.unwatch();
       await w.pump();
-      w.audio.external(index: 0, muted: false);
+      // Lowered and muted by the phone while nobody watched.
+      w.audio.external(index: 3, muted: true);
       w.watch();
       await w.pump();
-      expect(w.view.value, 0);
-      expect(w.view.stepFrom, 8);
-      await w.controls.toggleMute();
+      expect(w.view.muted, isTrue);
+      expect(w.view.stepFrom, 5, reason: 'a third of the range, not 8');
+      await w.controls.stepBy(1);
       await w.pump();
-      expect(w.audio.calls, ['unmute', 'set:8']);
+      expect(w.audio.calls, ['set:6'], reason: 'never the old loud level');
     });
+
+    test(
+      'a mute made while watched keeps its level over the leaving',
+      () async {
+        final w = await _world();
+        await w.controls.toggleMute();
+        await w.pump();
+        w.unwatch();
+        await w.pump();
+        w.audio.external(index: 0, muted: true);
+        w.watch();
+        await w.pump();
+        expect(w.view.value, 0);
+        expect(w.view.stepFrom, 8);
+        await w.controls.toggleMute();
+        await w.pump();
+        expect(w.audio.calls.last, 'set:8');
+      },
+    );
 
     test(
       'the native side listens only while a view or the sheet watches',
@@ -972,12 +993,34 @@ void main() {
       await w.pump();
       unawaited(w.controls.set(15));
       await w.spin();
-      w.audio.switchOutput(_headphones, index: 2, max: 150);
+      // The same output: only the range changes.
+      w.audio.switchOutput(
+        const SystemAudioOutput(kind: SystemAudioOutputKind.speaker),
+        index: 2,
+        max: 150,
+      );
       await w.spin();
       w.audio.release();
       await first;
       await w.pump();
       expect(w.audio.calls, ['set:13']);
+    });
+
+    test('another output keeps a waiting mute and drops the waiting '
+        'level', () async {
+      final w = await _world(audio: FakeSystemAudio(index: 10));
+      w.audio.hold();
+      final first = w.controls.set(13);
+      await w.pump();
+      unawaited(w.controls.set(15));
+      final mute = w.controls.toggleMute();
+      await w.spin();
+      w.audio.switchOutput(_headphones, index: 2);
+      await w.spin();
+      w.audio.release();
+      await Future.wait([first, mute]);
+      await w.pump();
+      expect(w.audio.calls, ['set:13', 'mute']);
     });
 
     test(

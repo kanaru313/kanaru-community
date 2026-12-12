@@ -96,3 +96,53 @@ class KClaimingPointerRecognizer extends OneSequenceGestureRecognizer {
   @override
   String get debugDescription => 'claiming pointer';
 }
+
+/// The sideways drag of a [KSliderDrag.relativeSideways] slider. It accepts
+/// only a move that is at least as long sideways as it is vertical, so an up
+/// or down swipe that starts on the slider never changes the value, also on a
+/// page with nothing to scroll (where no vertical drag competes for it).
+class KSidewaysDragRecognizer extends HorizontalDragGestureRecognizer {
+  KSidewaysDragRecognizer({super.debugOwner});
+
+  int? _pointer;
+  Offset _start = Offset.zero;
+  Offset _position = Offset.zero;
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    // The first finger decides; another one's position is not the drag's.
+    if (_pointer == null) {
+      _pointer = event.pointer;
+      _start = event.position;
+      _position = event.position;
+    }
+    super.addAllowedPointer(event);
+  }
+
+  @override
+  void handleEvent(PointerEvent event) {
+    if (event.pointer == _pointer) _position = event.position;
+    super.handleEvent(event);
+  }
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {
+    super.didStopTrackingLastPointer(pointer);
+    _pointer = null;
+  }
+
+  @override
+  bool hasSufficientGlobalDistanceToAccept(
+    PointerDeviceKind pointerDeviceKind,
+    double? deviceTouchSlop,
+  ) {
+    if (!super.hasSufficientGlobalDistanceToAccept(
+      pointerDeviceKind,
+      deviceTouchSlop,
+    )) {
+      return false;
+    }
+    final moved = _position - _start;
+    return moved.dx.abs() >= moved.dy.abs();
+  }
+}
