@@ -259,9 +259,9 @@ Future<List<ArtistSummary>> artistSummariesFor(
   // where the songs of a name lie apart in `tracks`, each is another page that
   // does not fit the 2 MB page cache. At 100k songs the Artists list then
   // makes about 84 000 page reads instead of 29 000, and a phone needed 15 %
-  // longer for it. Album artists keep the key order: their album count and
-  // photo read the same songs anyway, so it costs no extra pages and saves the
-  // sort. A scope or a key list has a better start of its own.
+  // longer for it. Album artists keep the key order, which saves the sort:
+  // measured faster than before whether the songs of an owner lie together or
+  // not. A scope or a key list has a better start of its own.
   final songsFirst =
       role != ArtistRole.albumArtist && scope is AllSongs && onlyKeys == null;
   final from = songsFirst
