@@ -97,6 +97,11 @@ class KClaimingPointerRecognizer extends OneSequenceGestureRecognizer {
   String get debugDescription => 'claiming pointer';
 }
 
+/// Movement in dp a mouse, stylus or trackpad needs before its direction is
+/// judged; below it the jitter of a press is not a direction.
+@visibleForTesting
+const precisePointerDecisionDistance = 6.0;
+
 /// The sideways drag of a [KSliderDrag.relativeSideways] slider. It decides
 /// once per pointer, when that pointer's own movement (from its deltas, so a
 /// trackpad swipe and a second finger count by themselves) passes the touch
@@ -135,12 +140,21 @@ class KSidewaysDragRecognizer extends HorizontalDragGestureRecognizer {
     _moved[pointer] = moved;
     _last = pointer;
     if (!_decided.contains(pointer) &&
-        moved.distance > computeHitSlop(event.kind, gestureSettings)) {
+        moved.distance > _decisionDistance(event.kind)) {
       _decided.add(pointer);
       if (moved.dy.abs() > moved.dx.abs()) _vertical.add(pointer);
     }
     super.handleEvent(event);
   }
+
+  /// Distance after which the direction is decided. Touch uses the device
+  /// slop. A mouse, stylus or trackpad has a 1 px accept slop, far too small
+  /// to judge a direction: one jittery pixel up or down would refuse the whole
+  /// sideways drag, so it waits for [precisePointerDecisionDistance].
+  double _decisionDistance(PointerDeviceKind kind) => switch (kind) {
+    PointerDeviceKind.touch => gestureSettings?.touchSlop ?? kTouchSlop,
+    _ => precisePointerDecisionDistance,
+  };
 
   @override
   void didStopTrackingLastPointer(int pointer) {

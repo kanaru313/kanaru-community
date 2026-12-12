@@ -981,6 +981,70 @@ void main() {
     });
   });
 
+  group('precise pointer direction', () {
+    Future<_Log> pumpBar(WidgetTester tester) async {
+      final log = _Log();
+      await _pump(
+        tester,
+        _Harness(log: log, drag: KSliderDrag.relativeSideways, width: 220),
+      );
+      return log;
+    }
+
+    testWidgets('mouse: a stray first pixel vertical, then 100 px sideways, '
+        'changes the value', (tester) async {
+      final log = await pumpBar(tester);
+      final g = await tester.startGesture(
+        tester.getCenter(find.byType(KSlider)),
+        kind: PointerDeviceKind.mouse,
+      );
+      await g.moveBy(const Offset(0.3, 1.2));
+      await tester.pump();
+      for (var i = 0; i < 10; i++) {
+        await g.moveBy(const Offset(10, 0));
+        await tester.pump();
+      }
+      await g.up();
+      await tester.pump();
+      expect(log.changed, isNotEmpty);
+    });
+
+    testWidgets('mouse: 45 degrees or steeper after 6 px stays refused', (
+      tester,
+    ) async {
+      final log = await pumpBar(tester);
+      final g = await tester.startGesture(
+        tester.getCenter(find.byType(KSlider)),
+        kind: PointerDeviceKind.mouse,
+      );
+      await g.moveBy(const Offset(4, 5));
+      await tester.pump();
+      for (var i = 0; i < 10; i++) {
+        await g.moveBy(const Offset(10, 0));
+        await tester.pump();
+      }
+      await g.up();
+      await tester.pump();
+      expect(log.changed, isEmpty);
+    });
+
+    testWidgets('touch: still decided at the device slop', (tester) async {
+      final log = await pumpBar(tester);
+      final g = await tester.startGesture(
+        tester.getCenter(find.byType(KSlider)),
+      );
+      await g.moveBy(const Offset(1, 3));
+      await tester.pump();
+      for (var i = 0; i < 10; i++) {
+        await g.moveBy(const Offset(10, 0));
+        await tester.pump();
+      }
+      await g.up();
+      await tester.pump();
+      expect(log.changed, isNotEmpty);
+    });
+  });
+
   group('values', () {
     testWidgets('all 31 stops of 0.5 to 2 are clean literals from keys and '
         'from an exclusive drag', (tester) async {

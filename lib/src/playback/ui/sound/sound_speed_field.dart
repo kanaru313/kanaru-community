@@ -13,7 +13,9 @@ import 'sound_format.dart';
 /// Typing accepts "," and "." (other scripts' digits become ASCII), four
 /// characters at most, and no "×". Enter, Done, or leaving the field sets the
 /// number (snapped to 0.05 and kept in 0.5-2; empty or not a number keeps the
-/// old speed). Esc and Back keep the old speed and only end the typing.
+/// old speed). Esc and Back keep the old speed and only end the typing. With
+/// a floating keyboard or split screen the inset stays 0, so hiding the
+/// keyboard is not seen and does not end the typing.
 /// While the field is [locked] it is plain text.
 class SoundSpeedField extends StatefulWidget {
   const SoundSpeedField({
