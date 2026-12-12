@@ -97,38 +97,58 @@ class KClaimingPointerRecognizer extends OneSequenceGestureRecognizer {
   String get debugDescription => 'claiming pointer';
 }
 
-/// The sideways drag of a [KSliderDrag.relativeSideways] slider. It accepts
-/// only a move that is at least as long sideways as it is vertical, so an up
-/// or down swipe that starts on the slider never changes the value, also on a
-/// page with nothing to scroll (where no vertical drag competes for it).
+/// The sideways drag of a [KSliderDrag.relativeSideways] slider. It decides
+/// once per pointer, when that pointer's own movement (from its deltas, so a
+/// trackpad swipe and a second finger count by themselves) passes the touch
+/// slop: more vertical than sideways, and the pointer is refused until it
+/// lifts, so an up or down swipe never changes the value, also on a page with
+/// nothing to scroll, and one that turns back or sideways later stays refused.
 class KSidewaysDragRecognizer extends HorizontalDragGestureRecognizer {
   KSidewaysDragRecognizer({super.debugOwner});
 
-  int? _pointer;
-  Offset _start = Offset.zero;
-  Offset _position = Offset.zero;
+  final _moved = <int, Offset>{};
+  final _decided = <int>{};
+  final _vertical = <int>{};
+  int? _last;
 
   @override
   void addAllowedPointer(PointerDownEvent event) {
-    // The first finger decides; another one's position is not the drag's.
-    if (_pointer == null) {
-      _pointer = event.pointer;
-      _start = event.position;
-      _position = event.position;
-    }
+    _moved[event.pointer] = Offset.zero;
     super.addAllowedPointer(event);
   }
 
   @override
+  void addAllowedPointerPanZoom(PointerPanZoomStartEvent event) {
+    _moved[event.pointer] = Offset.zero;
+    super.addAllowedPointerPanZoom(event);
+  }
+
+  @override
   void handleEvent(PointerEvent event) {
-    if (event.pointer == _pointer) _position = event.position;
+    final pointer = event.pointer;
+    final delta = switch (event) {
+      PointerMoveEvent() => event.delta,
+      PointerPanZoomUpdateEvent() => event.panDelta,
+      _ => Offset.zero,
+    };
+    final moved = (_moved[pointer] ?? Offset.zero) + delta;
+    _moved[pointer] = moved;
+    _last = pointer;
+    if (!_decided.contains(pointer) &&
+        moved.distance > computeHitSlop(event.kind, gestureSettings)) {
+      _decided.add(pointer);
+      if (moved.dy.abs() > moved.dx.abs()) _vertical.add(pointer);
+    }
     super.handleEvent(event);
   }
 
   @override
   void didStopTrackingLastPointer(int pointer) {
     super.didStopTrackingLastPointer(pointer);
-    _pointer = null;
+    _moved.clear();
+    _decided.clear();
+    _vertical.clear();
+    _last = null;
   }
 
   @override
@@ -136,13 +156,12 @@ class KSidewaysDragRecognizer extends HorizontalDragGestureRecognizer {
     PointerDeviceKind pointerDeviceKind,
     double? deviceTouchSlop,
   ) {
-    if (!super.hasSufficientGlobalDistanceToAccept(
-      pointerDeviceKind,
-      deviceTouchSlop,
-    )) {
-      return false;
-    }
-    final moved = _position - _start;
-    return moved.dx.abs() >= moved.dy.abs();
+    final moved = _moved[_last] ?? Offset.zero;
+    return !_vertical.contains(_last) &&
+        super.hasSufficientGlobalDistanceToAccept(
+          pointerDeviceKind,
+          deviceTouchSlop,
+        ) &&
+        moved.dx.abs() >= moved.dy.abs();
   }
 }

@@ -107,6 +107,7 @@ class _NowPlayingSoundBarState extends ConsumerState<NowPlayingSoundBar> {
                   ? l10n.playbackUnmute
                   : l10n.playbackMute,
               padding: _speakerPadding,
+            ringOnTarget: true,
               // Never null (no dimming); a fixed output ignores it in the facade.
               onPressed: controls.toggleMute,
             ),
@@ -118,6 +119,7 @@ class _NowPlayingSoundBarState extends ConsumerState<NowPlayingSoundBar> {
                   ? l10n.playbackSoundOpenSpeed(speedText)
                   : l10n.playbackSoundOpen,
               padding: _optionsPadding,
+            ringOnTarget: true,
               color: fast ? scheme.primary : null,
               onPressed: () =>
                   unawaited(showSoundSheet(context, returnFocus: _options)),

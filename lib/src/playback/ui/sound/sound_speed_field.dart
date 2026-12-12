@@ -42,7 +42,8 @@ class SoundSpeedField extends StatefulWidget {
 
 /// State of [SoundSpeedField]; the section asks it to set what is typed
 /// before it acts on something else.
-class SoundSpeedFieldState extends State<SoundSpeedField> {
+class SoundSpeedFieldState extends State<SoundSpeedField>
+    with WidgetsBindingObserver {
   final _controller = TextEditingController();
   final _focus = FocusNode(debugLabel: 'SoundSpeedField');
 
@@ -51,10 +52,33 @@ class SoundSpeedFieldState extends State<SoundSpeedField> {
   bool _done = true;
   bool _hover = false;
 
+  /// The on-screen keyboard has been up during this typing. Android's first
+  /// Back only hides it and the app never sees the key: when it is gone again
+  /// the typing ends with the old speed (Back keeps the old value).
+  bool _keyboardSeen = false;
+
+  /// The view's own bottom inset: the sheet may consume the one in
+  /// `MediaQuery`.
+  double get _inset => View.maybeOf(context)?.viewInsets.bottom ?? 0;
+
   @override
   void initState() {
     super.initState();
     _focus.addListener(_onFocus);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeMetrics() {
+    if (!mounted || !widget.editing || _done) return;
+    final inset = _inset;
+    if (inset > 0) {
+      _keyboardSeen = true;
+    } else if (_keyboardSeen) {
+      // Only the arrival at 0 counts (the inset animates down).
+      _keyboardSeen = false;
+      _cancel();
+    }
   }
 
   @override
@@ -70,6 +94,7 @@ class SoundSpeedFieldState extends State<SoundSpeedField> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _focus
       ..removeListener(_onFocus)
       ..dispose();
@@ -79,6 +104,7 @@ class SoundSpeedFieldState extends State<SoundSpeedField> {
 
   void _begin() {
     _done = false;
+    _keyboardSeen = _inset > 0;
     final text = formatSpeed(context, widget.speed).replaceAll('×', '');
     _controller.value = TextEditingValue(
       text: text,
@@ -141,8 +167,25 @@ class SoundSpeedFieldState extends State<SoundSpeedField> {
       color: scheme.onSurface,
     );
     final text = formatSpeed(context, widget.speed);
+    // The same height (the touch area) and the same inner width in every
+    // state, so the heading and the sheet never change size when typing
+    // starts or the field locks.
+    final inner = MediaQuery.textScalerOf(context).scale(_innerWidth);
     if (widget.locked) {
-      return Text(text, style: style?.copyWith(color: scheme.onSurface));
+      return SizedBox(
+        height: KSpace.x9,
+        child: Center(
+          child: SizedBox(
+            width: inner + _padding,
+            child: Text(
+              text,
+              style: style,
+              textAlign: TextAlign.end,
+              maxLines: 1,
+            ),
+          ),
+        ),
+      );
     }
     final box = ConstrainedBox(
       constraints: const BoxConstraints(minWidth: 64),
@@ -163,14 +206,28 @@ class SoundSpeedFieldState extends State<SoundSpeedField> {
         ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-          child: widget.editing
-              ? _editor(l10n, style)
-              : Text(text, style: style, textAlign: TextAlign.center),
+          child: SizedBox(
+            width: inner,
+            child: widget.editing
+                ? _editor(l10n, style)
+                : Text(
+                    text,
+                    style: style,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                  ),
+          ),
         ),
       ),
     );
     if (widget.editing) {
-      return Semantics(label: l10n.playbackSpeedField, child: box);
+      return Semantics(
+        label: l10n.playbackSpeedField,
+        child: SizedBox(
+          height: KSpace.x9,
+          child: Center(child: box),
+        ),
+      );
     }
     // One tap handler: the 48 dp area around the visible field.
     return Semantics(
@@ -191,32 +248,35 @@ class SoundSpeedFieldState extends State<SoundSpeedField> {
     );
   }
 
+  /// Width of the text area at 100 % text, shown and typing alike.
+  static const double _innerWidth = 48;
+
+  /// The field's side padding (10 + 10), for the locked text to line up.
+  static const double _padding = 20;
+
   Widget _editor(AppLocalizations l10n, TextStyle? style) {
     final scheme = Theme.of(context).colorScheme;
-    return SizedBox(
-      width: MediaQuery.textScalerOf(context).scale(40),
-      child: Focus(
-        onKeyEvent: _onKey,
-        child: TextField(
-          controller: _controller,
-          focusNode: _focus,
-          autofocus: true,
-          textAlign: TextAlign.center,
-          style: style,
-          cursorColor: scheme.primary,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          textInputAction: TextInputAction.done,
-          inputFormatters: [_SpeedTextFormatter()],
-          decoration: const InputDecoration(
-            isCollapsed: true,
-            filled: false,
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-          ),
-          onSubmitted: (_) => _finish(set: true),
-          onTapOutside: (_) => _focus.unfocus(),
+    return Focus(
+      onKeyEvent: _onKey,
+      child: TextField(
+        controller: _controller,
+        focusNode: _focus,
+        autofocus: true,
+        textAlign: TextAlign.center,
+        style: style,
+        cursorColor: scheme.primary,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        textInputAction: TextInputAction.done,
+        inputFormatters: [_SpeedTextFormatter()],
+        decoration: const InputDecoration(
+          isCollapsed: true,
+          filled: false,
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
         ),
+        onSubmitted: (_) => _finish(set: true),
+        onTapOutside: (_) => _focus.unfocus(),
       ),
     );
   }

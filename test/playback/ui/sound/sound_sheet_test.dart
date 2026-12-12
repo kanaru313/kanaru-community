@@ -318,6 +318,94 @@ void main() {
       expect(find.byType(SoundSheet), findsOneWidget);
     });
   }
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('typing a speed does not change the height of the sheet or '
+        'move the sections above, text ×$scale', (tester) async {
+      await _pumpSheet(tester, textScale: scale);
+      final sheet = tester.getSize(find.byType(SoundSheet));
+      final volume = tester.getTopLeft(find.text('Volume'));
+      final speed = tester.getTopLeft(find.text('Speed'));
+      await tester.tap(find.text('1×').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      expect(tester.getSize(find.byType(SoundSheet)), sheet);
+      expect(tester.getTopLeft(find.text('Volume')), volume);
+      expect(tester.getTopLeft(find.text('Speed')), speed);
+    });
+  }
+
+  group('the on-screen keyboard of the speed field', () {
+    Future<UiHost> typeWithKeyboard(WidgetTester tester) async {
+      final host = await _pumpSheet(tester);
+      await tester.tap(find.text('1×').first);
+      await tester.pump();
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), '1.17');
+      tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      return host;
+    }
+
+    Future<void> hideKeyboard(WidgetTester tester) async {
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('hiding it ends the typing with the old speed, the sheet '
+        'stays, the next Back closes it', (tester) async {
+      final host = await typeWithKeyboard(tester);
+      final base = host.h.engine.speeds.length;
+      await hideKeyboard(tester);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('1×'), findsWidgets);
+      expect(find.byType(SoundSheet), findsOneWidget);
+      expect(_sent(host, base), isEmpty, reason: 'nothing was set');
+      await tester.pump(const Duration(seconds: 1));
+      expect(_sent(host, base), isEmpty);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(SoundSheet), findsNothing);
+    });
+
+    testWidgets('Done with the keyboard up sets once', (tester) async {
+      final host = await typeWithKeyboard(tester);
+      final base = host.h.engine.speeds.length;
+      await host.run(tester, () async {
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+      });
+      await hideKeyboard(tester);
+      expect(find.byType(TextField), findsNothing);
+      expect(_sent(host, base), [closeTo(1.15, 1e-9)]);
+      expect(find.byType(SoundSheet), findsOneWidget);
+    });
+
+    testWidgets('a tap outside with the keyboard up sets', (tester) async {
+      final host = await typeWithKeyboard(tester);
+      final base = host.h.engine.speeds.length;
+      await host.run(tester, () async {
+        await tester.tapAt(tester.getCenter(find.text('Volume')));
+      });
+      await hideKeyboard(tester);
+      expect(_sent(host, base), [closeTo(1.15, 1e-9)]);
+    });
+
+    testWidgets('turning the phone while typing without a keyboard neither '
+        'crashes nor sets', (tester) async {
+      final host = await _pumpSheet(tester);
+      final base = host.h.engine.speeds.length;
+      await tester.tap(find.text('1×').first);
+      await tester.pump();
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), '1.17');
+      tester.view.physicalSize = const Size(900, 412);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(_sent(host, base), isEmpty);
+    });
+  });
 }
 
 class _CountingPanel extends NowPlayingPanel {

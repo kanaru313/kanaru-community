@@ -1017,6 +1017,7 @@ void main() {
       await w.spin();
       w.audio.switchOutput(_headphones, index: 2);
       await w.spin();
+      expect(w.view.muted, isTrue, reason: 'the waiting mute still shows');
       w.audio.release();
       await Future.wait([first, mute]);
       await w.pump();

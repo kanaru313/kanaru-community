@@ -543,6 +543,77 @@ void main() {
       expect(log.committed, isEmpty);
     });
 
+    testWidgets('a swipe that turns back or sideways later stays refused', (
+      tester,
+    ) async {
+      final log = await pumpFixed(tester);
+      // 72 down and back up with 18 of drift: still a vertical gesture.
+      var g = await tester.startGesture(tester.getCenter(find.byType(KSlider)));
+      for (var i = 0; i < 18; i++) {
+        await g.moveBy(const Offset(1, 4));
+      }
+      for (var i = 0; i < 18; i++) {
+        await g.moveBy(const Offset(0, -4));
+      }
+      await g.up();
+      // 60 down, then 96 sideways.
+      g = await tester.startGesture(tester.getCenter(find.byType(KSlider)));
+      for (var i = 0; i < 15; i++) {
+        await g.moveBy(const Offset(0, 4));
+      }
+      for (var i = 0; i < 24; i++) {
+        await g.moveBy(const Offset(4, 0));
+      }
+      await g.up();
+      await tester.pump();
+      expect(log.changed, isEmpty);
+    });
+
+    testWidgets('a steep trackpad swipe never changes the value', (
+      tester,
+    ) async {
+      final log = await pumpFixed(tester);
+      final pad = TestPointer(7, PointerDeviceKind.trackpad);
+      final at = tester.getCenter(find.byType(KSlider));
+      await tester.sendEventToBinding(pad.panZoomStart(at));
+      for (var i = 1; i <= 30; i++) {
+        await tester.sendEventToBinding(
+          pad.panZoomUpdate(at, pan: Offset(i.toDouble(), i * 4.0)),
+        );
+      }
+      await tester.sendEventToBinding(pad.panZoomEnd());
+      expect(log.changed, isEmpty);
+    });
+
+    testWidgets('a second finger decides by its own movement', (tester) async {
+      final log = await pumpFixed(tester);
+      final at = tester.getCenter(find.byType(KSlider));
+      // The first finger goes 40 down and lifts; the second drags sideways.
+      final first = await tester.startGesture(at, pointer: 1);
+      for (var i = 0; i < 10; i++) {
+        await first.moveBy(const Offset(0, 4));
+      }
+      final second = await tester.startGesture(at, pointer: 2);
+      for (var i = 0; i < 20; i++) {
+        await second.moveBy(const Offset(4, 0));
+      }
+      await second.up();
+      await first.up();
+      await tester.pump();
+      expect(log.changed, isNotEmpty);
+      // A resting first finger and a steep second one: no change.
+      log.changed.clear();
+      final rest = await tester.startGesture(at, pointer: 3);
+      final steep = await tester.startGesture(at, pointer: 4);
+      for (var i = 0; i < 20; i++) {
+        await steep.moveBy(const Offset(1, 5));
+      }
+      await steep.up();
+      await rest.up();
+      await tester.pump();
+      expect(log.changed, isEmpty);
+    });
+
     testWidgets('a swipe more sideways than vertical still drags', (
       tester,
     ) async {

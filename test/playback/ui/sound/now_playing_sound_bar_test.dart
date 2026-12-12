@@ -344,4 +344,50 @@ void main() {
     final focused = FocusManager.instance.primaryFocus;
     expect(focused?.debugLabel, 'NowPlayingSoundBar');
   });
+
+  testWidgets('the focus ring of the options button clears the speed text', (
+    tester,
+  ) async {
+    final host = await _pump(tester);
+    await host.run(tester, () => host.h.c.setSpeed(1.15));
+    final button = tester.getRect(byIconButton('Open Sound'));
+    final text = tester.getRect(find.text('1.15×'));
+    final glyphBefore = text;
+    final ringBox = find.descendant(
+      of: byIconButton('Open Sound'),
+      matching: find.byWidgetPredicate(
+        (w) => w is DecoratedBox && w.position == DecorationPosition.foreground,
+      ),
+    );
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    tester
+        .widget<KIconButton>(byIconButton('Open Sound'))
+        .focusNode!
+        .requestFocus();
+    await tester.pump();
+    final ring = tester.getRect(ringBox);
+    expect(ring, button);
+    expect(ring.size, const Size(60, 48));
+    expect(
+      ring.contains(text.topLeft) && ring.contains(text.bottomRight),
+      isTrue,
+    );
+    expect(
+      text.left - ring.left,
+      greaterThanOrEqualTo(2),
+      reason: 'air between the ring and the text',
+    );
+    expect(tester.getRect(find.text('1.15×')), glyphBefore, reason: 'no move');
+    // The speaker rings the same way: its whole 60 x 48 target.
+    final speaker = tester.getRect(byIconButton('Mute'));
+    expect(speaker.size, const Size(60, 48));
+    final speakerRing = find.descendant(
+      of: byIconButton('Mute'),
+      matching: find.byWidgetPredicate(
+        (w) => w is DecoratedBox && w.position == DecorationPosition.foreground,
+      ),
+    );
+    expect(tester.getRect(speakerRing), speaker);
+  });
 }

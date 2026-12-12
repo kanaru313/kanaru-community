@@ -242,4 +242,43 @@ void main() {
     final row = tester.getRect(find.byType(KHoldRepeat).first);
     expect(row.top, heading.bottom);
   });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('the heading and the field keep their size and place in '
+        'every state, text ×$scale', (tester) async {
+      Future<(Rect, Rect, Size)> measure(String? locked) async {
+        await pumpPlain(
+          tester,
+          _Host(reports: reports, locked: locked),
+          textScale: scale,
+        );
+        return (
+          tester.getRect(find.byType(SoundHeading).first),
+          tester.getRect(find.byType(SoundSpeedField)),
+          tester.getSize(find.byType(SoundSpeedSection)),
+        );
+      }
+
+      final (headingShown, fieldShown, sectionShown) = await measure(null);
+      await startTyping(tester);
+      expect(find.byType(TextField), findsOneWidget);
+      final headingTyping = tester.getRect(find.byType(SoundHeading).first);
+      final fieldTyping = tester.getRect(find.byType(SoundSpeedField));
+      expect(headingTyping, headingShown, reason: 'heading while typing');
+      expect(fieldTyping.top, fieldShown.top);
+      expect(fieldTyping.height, fieldShown.height);
+      expect(fieldTyping.right, fieldShown.right);
+      expect(fieldTyping.width, closeTo(fieldShown.width, 0.5));
+      expect(tester.getSize(find.byType(SoundSpeedSection)), sectionShown);
+      final (headingLocked, fieldLocked, sectionLocked) = await measure('busy');
+      expect(headingLocked.height, headingShown.height);
+      expect(fieldLocked.height, fieldShown.height);
+      expect(fieldLocked.right, fieldShown.right);
+      expect(fieldLocked.width, closeTo(fieldShown.width, 0.5));
+      // (The locked section adds its reason line below the heading.)
+      expect(sectionLocked.height, greaterThanOrEqualTo(sectionShown.height));
+      expect(fieldShown.height, 48);
+      expect(fieldShown.width, greaterThanOrEqualTo(64));
+    });
+  }
 }
