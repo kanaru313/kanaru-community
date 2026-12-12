@@ -38,7 +38,7 @@ class SungLineRow {
       Theme.of(context).textTheme.bodyLarge!.copyWith(
         fontSize: fontSize,
         height: lineHeight / fontSize,
-        fontWeight: this == line ? FontWeight.w500 : FontWeight.w400,
+        fontWeight: this == line ? FontWeight.w700 : FontWeight.w400,
         letterSpacing: letterSpacing,
         color: color,
       );

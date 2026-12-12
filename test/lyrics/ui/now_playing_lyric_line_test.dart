@@ -137,7 +137,7 @@ void main() {
     expect(text.overflow, TextOverflow.ellipsis);
     expect(
       (text.style!.fontSize, text.style!.fontWeight),
-      (18, FontWeight.w500),
+      (18, FontWeight.w700),
     );
   });
 
