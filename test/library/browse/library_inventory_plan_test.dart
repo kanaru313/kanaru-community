@@ -5,6 +5,7 @@ import 'package:kanaru/src/library/data/browse/album_artist_queries.dart';
 import 'package:kanaru/src/library/data/browse/genre_language_queries.dart';
 import 'package:kanaru/src/library/data/browse/song_ids_query.dart';
 import 'package:kanaru/src/library/data/library_overview_query.dart';
+import 'package:kanaru/src/library/data/scan/library_counts.dart';
 import 'package:kanaru/src/library/domain/browse/list_sort.dart';
 import 'package:kanaru/src/library/domain/browse/song_scope.dart';
 import 'package:kanaru/src/library/domain/browse/sort_order.dart';
@@ -13,8 +14,8 @@ import '../../database/support/test_db.dart';
 
 /// Freezes the plans of the whole-library reads. Every statement is the
 /// production builder, and none of them may walk `tracks_status`,
-/// `tracks_added_at` or `tracks_language`: those read every wide row in the
-/// order of their key.
+/// `tracks_added_at`, `tracks_language` or `tracks_album_key`: those read every
+/// wide row in the order of their key.
 void main() {
   late AppDatabase db;
   setUp(() => db = openTestDb());
@@ -63,14 +64,22 @@ void main() {
     ]);
   });
 
-  test('the whole-library albums are driven by the album key index', () async {
-    final q = albumSummariesQuery();
-    final p = await plan(q.sql, q.vars);
-    expect(
-      p.first,
-      'SEARCH t USING INDEX tracks_album_key (album_artist_key>?)',
-    );
-    expect(p.any((d) => d.contains('tracks_status')), isFalse, reason: '$p');
+  test('the whole-library albums read the visible rows and group', () async {
+    for (final newestFirst in [false, true]) {
+      final q = albumSummariesQuery(newestFirst: newestFirst);
+      final p = await plan(q.sql, q.vars);
+      expect(p.take(2), [
+        'SCAN t USING INDEX tracks_visible',
+        'USE TEMP B-TREE FOR GROUP BY',
+      ], reason: '$p');
+      expect(p.any((d) => d.contains('tracks_status')), isFalse, reason: '$p');
+    }
+  });
+
+  test('the album count does not walk the album key index', () async {
+    final p = await plan('SELECT ${visibleCountsSelect()}');
+    expect(p, contains('SCAN t USING INDEX tracks_visible'), reason: '$p');
+    expect(p.any((d) => d.contains('tracks_album_key')), isFalse, reason: '$p');
   });
 
   test('the duration total reads the visible rows once', () async {

@@ -82,22 +82,32 @@ void main() {
     },
   );
 
-  test('composers and album artists are read in key order', () async {
-    for (final (role, table) in [
-      (ArtistRole.composer, 'track_composers'),
-      (ArtistRole.albumArtist, 'track_album_artists'),
-    ]) {
-      final plan = await _plan(db, artistSummariesQuery(role: role));
-      expect(plan.take(2), [
-        'SCAN ta USING INDEX sqlite_autoindex_${table}_1',
-        'SEARCH t USING INTEGER PRIMARY KEY (rowid=?)',
-      ], reason: '$role $plan');
-      expect(
-        plan,
-        isNot(contains('USE TEMP B-TREE FOR GROUP BY')),
-        reason: '$role $plan',
-      );
-    }
+  test('the composer list starts from the songs too', () async {
+    final plan = await _plan(
+      db,
+      artistSummariesQuery(role: ArtistRole.composer),
+    );
+    expect(plan.take(3), [
+      'SCAN t USING INDEX tracks_visible',
+      'SEARCH ta USING INDEX track_composers_track (track_id=?)',
+      'USE TEMP B-TREE FOR GROUP BY',
+    ], reason: '$plan');
+  });
+
+  test('the album artist list is read in key order, without a sort', () async {
+    final plan = await _plan(
+      db,
+      artistSummariesQuery(role: ArtistRole.albumArtist),
+    );
+    expect(plan.take(2), [
+      'SCAN ta USING INDEX sqlite_autoindex_track_album_artists_1',
+      'SEARCH t USING INTEGER PRIMARY KEY (rowid=?)',
+    ], reason: '$plan');
+    expect(
+      plan,
+      isNot(contains('USE TEMP B-TREE FOR GROUP BY')),
+      reason: '$plan',
+    );
   });
 
   test('a key list drives the artists it names', () async {
