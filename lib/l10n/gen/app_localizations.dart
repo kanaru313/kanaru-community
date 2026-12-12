@@ -1602,6 +1602,126 @@ abstract class AppLocalizations {
   /// **'Skipped “{title}” and {others} more: can\'t play'**
   String playbackNoticeSkippedLockedMany(String title, String others);
 
+  /// No description provided for @playbackSoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get playbackSoundTitle;
+
+  /// No description provided for @playbackSoundSystemVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'System volume {percent} %'**
+  String playbackSoundSystemVolume(int percent);
+
+  /// No description provided for @playbackSoundSystemVolumeSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'System volume {percent} %, open the phone\'s volume panel'**
+  String playbackSoundSystemVolumeSemantic(int percent);
+
+  /// No description provided for @playbackVolumeOwn.
+  ///
+  /// In en, this message translates to:
+  /// **'Hilody volume'**
+  String get playbackVolumeOwn;
+
+  /// No description provided for @playbackSoundSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get playbackSoundSpeed;
+
+  /// No description provided for @playbackSpeedSlider.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback speed'**
+  String get playbackSpeedSlider;
+
+  /// No description provided for @playbackSpeedSlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Slower by 0.05'**
+  String get playbackSpeedSlower;
+
+  /// No description provided for @playbackSpeedFaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster by 0.05'**
+  String get playbackSpeedFaster;
+
+  /// No description provided for @playbackSpeedTapToType.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed {speed}, tap to type a number'**
+  String playbackSpeedTapToType(String speed);
+
+  /// No description provided for @playbackSpeedField.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed, from 0.5 to 2'**
+  String get playbackSpeedField;
+
+  /// No description provided for @playbackSoundOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Output'**
+  String get playbackSoundOutput;
+
+  /// No description provided for @playbackOutputSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone speaker'**
+  String get playbackOutputSpeaker;
+
+  /// No description provided for @playbackOutputWired.
+  ///
+  /// In en, this message translates to:
+  /// **'Wired headphones'**
+  String get playbackOutputWired;
+
+  /// No description provided for @playbackOutputBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth'**
+  String get playbackOutputBluetooth;
+
+  /// No description provided for @playbackOutputUsb.
+  ///
+  /// In en, this message translates to:
+  /// **'USB'**
+  String get playbackOutputUsb;
+
+  /// No description provided for @playbackOutputHdmi.
+  ///
+  /// In en, this message translates to:
+  /// **'HDMI'**
+  String get playbackOutputHdmi;
+
+  /// No description provided for @playbackOutputOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio output'**
+  String get playbackOutputOther;
+
+  /// No description provided for @playbackOutputSemantic.
+  ///
+  /// In en, this message translates to:
+  /// **'Output: {name}. Open the system output picker'**
+  String playbackOutputSemantic(String name);
+
+  /// No description provided for @playbackOutputOpenFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the output picker.'**
+  String get playbackOutputOpenFailed;
+
+  /// No description provided for @playbackSoundReplayGain.
+  ///
+  /// In en, this message translates to:
+  /// **'ReplayGain · {mode}'**
+  String playbackSoundReplayGain(String mode);
+
   /// No description provided for @libraryTabSongs.
   ///
   /// In en, this message translates to:

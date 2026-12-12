@@ -991,6 +991,76 @@ class AppLocalizationsVi extends AppLocalizations {
   }
 
   @override
+  String get playbackSoundTitle => 'Âm thanh';
+
+  @override
+  String playbackSoundSystemVolume(int percent) {
+    return 'Âm lượng hệ thống $percent %';
+  }
+
+  @override
+  String playbackSoundSystemVolumeSemantic(int percent) {
+    return 'Âm lượng hệ thống $percent %, mở bảng âm lượng của máy';
+  }
+
+  @override
+  String get playbackVolumeOwn => 'Âm lượng của Hilody';
+
+  @override
+  String get playbackSoundSpeed => 'Tốc độ';
+
+  @override
+  String get playbackSpeedSlider => 'Tốc độ phát';
+
+  @override
+  String get playbackSpeedSlower => 'Chậm hơn 0,05';
+
+  @override
+  String get playbackSpeedFaster => 'Nhanh hơn 0,05';
+
+  @override
+  String playbackSpeedTapToType(String speed) {
+    return 'Tốc độ $speed, chạm để nhập số';
+  }
+
+  @override
+  String get playbackSpeedField => 'Tốc độ, từ 0,5 đến 2';
+
+  @override
+  String get playbackSoundOutput => 'Đầu ra';
+
+  @override
+  String get playbackOutputSpeaker => 'Loa điện thoại';
+
+  @override
+  String get playbackOutputWired => 'Tai nghe có dây';
+
+  @override
+  String get playbackOutputBluetooth => 'Bluetooth';
+
+  @override
+  String get playbackOutputUsb => 'USB';
+
+  @override
+  String get playbackOutputHdmi => 'HDMI';
+
+  @override
+  String get playbackOutputOther => 'Đầu ra âm thanh';
+
+  @override
+  String playbackOutputSemantic(String name) {
+    return 'Đầu ra: $name. Mở bảng chọn đầu ra của hệ thống';
+  }
+
+  @override
+  String get playbackOutputOpenFailed => 'Không mở được bảng chọn đầu ra.';
+
+  @override
+  String playbackSoundReplayGain(String mode) {
+    return 'ReplayGain · $mode';
+  }
+
+  @override
   String get libraryTabSongs => 'Bài hát';
 
   @override

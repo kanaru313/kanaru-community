@@ -719,6 +719,61 @@
       }
     }
   },
+  "playbackSoundTitle": "Âm thanh",
+  "playbackSoundSystemVolume": "Âm lượng hệ thống {percent} %",
+  "@playbackSoundSystemVolume": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "playbackSoundSystemVolumeSemantic": "Âm lượng hệ thống {percent} %, mở bảng âm lượng của máy",
+  "@playbackSoundSystemVolumeSemantic": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "playbackVolumeOwn": "Âm lượng của Hilody",
+  "playbackSoundSpeed": "Tốc độ",
+  "playbackSpeedSlider": "Tốc độ phát",
+  "playbackSpeedSlower": "Chậm hơn 0,05",
+  "playbackSpeedFaster": "Nhanh hơn 0,05",
+  "playbackSpeedTapToType": "Tốc độ {speed}, chạm để nhập số",
+  "@playbackSpeedTapToType": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackSpeedField": "Tốc độ, từ 0,5 đến 2",
+  "playbackSoundOutput": "Đầu ra",
+  "playbackOutputSpeaker": "Loa điện thoại",
+  "playbackOutputWired": "Tai nghe có dây",
+  "playbackOutputBluetooth": "Bluetooth",
+  "playbackOutputUsb": "USB",
+  "playbackOutputHdmi": "HDMI",
+  "playbackOutputOther": "Đầu ra âm thanh",
+  "playbackOutputSemantic": "Đầu ra: {name}. Mở bảng chọn đầu ra của hệ thống",
+  "@playbackOutputSemantic": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackOutputOpenFailed": "Không mở được bảng chọn đầu ra.",
+  "playbackSoundReplayGain": "ReplayGain · {mode}",
+  "@playbackSoundReplayGain": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
   "libraryTabSongs": "Bài hát",
   "libraryTabAlbums": "Album",
   "libraryShelfSeeAll": "Xem tất cả",

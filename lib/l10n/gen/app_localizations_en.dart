@@ -1078,6 +1078,76 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get playbackSoundTitle => 'Sound';
+
+  @override
+  String playbackSoundSystemVolume(int percent) {
+    return 'System volume $percent %';
+  }
+
+  @override
+  String playbackSoundSystemVolumeSemantic(int percent) {
+    return 'System volume $percent %, open the phone\'s volume panel';
+  }
+
+  @override
+  String get playbackVolumeOwn => 'Hilody volume';
+
+  @override
+  String get playbackSoundSpeed => 'Speed';
+
+  @override
+  String get playbackSpeedSlider => 'Playback speed';
+
+  @override
+  String get playbackSpeedSlower => 'Slower by 0.05';
+
+  @override
+  String get playbackSpeedFaster => 'Faster by 0.05';
+
+  @override
+  String playbackSpeedTapToType(String speed) {
+    return 'Speed $speed, tap to type a number';
+  }
+
+  @override
+  String get playbackSpeedField => 'Speed, from 0.5 to 2';
+
+  @override
+  String get playbackSoundOutput => 'Output';
+
+  @override
+  String get playbackOutputSpeaker => 'Phone speaker';
+
+  @override
+  String get playbackOutputWired => 'Wired headphones';
+
+  @override
+  String get playbackOutputBluetooth => 'Bluetooth';
+
+  @override
+  String get playbackOutputUsb => 'USB';
+
+  @override
+  String get playbackOutputHdmi => 'HDMI';
+
+  @override
+  String get playbackOutputOther => 'Audio output';
+
+  @override
+  String playbackOutputSemantic(String name) {
+    return 'Output: $name. Open the system output picker';
+  }
+
+  @override
+  String get playbackOutputOpenFailed => 'Couldn\'t open the output picker.';
+
+  @override
+  String playbackSoundReplayGain(String mode) {
+    return 'ReplayGain · $mode';
+  }
+
+  @override
   String get libraryTabSongs => 'Songs';
 
   @override

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../../playback/domain/replay_gain.dart';
 import '../../../../playback/state/playback_settings_providers.dart';
+import '../../../../playback/ui/sound/replay_gain_label.dart';
 import '../soon_row.dart';
 
 /// The sound block: output device (desktop, soon) and the ReplayGain rows.
@@ -23,14 +24,6 @@ class PlaybackAudioSection extends ConsumerStatefulWidget {
 class _PlaybackAudioSectionState extends ConsumerState<PlaybackAudioSection> {
   final _modeKey = GlobalKey();
   final _preampKey = GlobalKey();
-
-  String _modeLabel(AppLocalizations l10n, ReplayGainMode mode) =>
-      switch (mode) {
-        ReplayGainMode.off => l10n.settingsPlaybackOff,
-        ReplayGainMode.track => l10n.settingsPlaybackReplayGainTrack,
-        ReplayGainMode.album => l10n.settingsPlaybackReplayGainAlbum,
-        ReplayGainMode.auto => l10n.settingsPlaybackReplayGainAuto,
-      };
 
   String? _modeDesc(AppLocalizations l10n, ReplayGainMode mode) =>
       switch (mode) {
@@ -53,7 +46,7 @@ class _PlaybackAudioSectionState extends ConsumerState<PlaybackAudioSection> {
         for (final mode in ReplayGainMode.values)
           SelectionOption(
             value: mode,
-            title: Text(_modeLabel(l10n, mode)),
+            title: Text(replayGainModeLabel(l10n, mode)),
             subtitle: _modeDesc(l10n, mode) == null
                 ? null
                 : Text(_modeDesc(l10n, mode)!),
@@ -105,7 +98,7 @@ class _PlaybackAudioSectionState extends ConsumerState<PlaybackAudioSection> {
           anchorKey: _modeKey,
           icon: KIcons.replayGain,
           title: Text(l10n.settingsPlaybackReplayGain),
-          value: Text(_modeLabel(l10n, mode)),
+          value: Text(replayGainModeLabel(l10n, mode)),
           onTap: () => _pickMode(l10n, mode),
         ),
         KDependentRows(
