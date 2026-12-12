@@ -675,8 +675,7 @@ Events: `EngineAdvanced`, `EngineLoaded(token, duration)`, `EngineFailed`, `Engi
   pause fade goes on and nothing flashes the loading state. `_ensureEngine` sends the speed right after the
   volume, so it is set before the first `load`. The pause fade-out near the end divides the song time left
   by the speed (the ramp runs on the clock). Media time stays what the app shows (ticks are mpv's own
-  media time). Nothing outside the controller sets it yet; MPRIS publishes `Rate` from the state and still
-  refuses everything but 1 and 0.
+  media time). MPRIS publishes `Rate` from the state, and a write to `Rate` sets it (see MPRIS).
 - **Sleep fade** (`player_controller_sleep_fade.dart`): `fadeOutForSleep(length)` ramps a gain (1 to 0) over
   `length`; the engine gets `_outVolume` (so `volume * gain` without a play / pause fade), play state, position and media controls are untouched, and
   `volumeSetting` is never written. Ticks (50 ms) come from an injected `Timer Function(Duration, void
@@ -1107,7 +1106,7 @@ to the track of the entry whose token the accumulator was made for.
 `updatePosition`, `seeked`, `commands`, `activate`, `deactivate`, `cancelPendingResume`, `dispose`; `MediaControlsItem`
 (id = queue entry id, title, artists, album, duration, `file:` art), `MediaControlsState` (equality
 ignores the position) and the sealed `MediaCommand` (`Play`, `Pause`, `PlayPause`, `Stop`, `Next`,
-`Previous`, `Seek(offset)`, `SetPosition(id, position)`, `SetShuffle`, `SetRepeat`, `SetVolume`). `Pause`
+`Previous`, `Seek(offset)`, `SetPosition(id, position)`, `SetShuffle`, `SetRepeat`, `SetVolume`, `SetSpeed`). `MediaRate` holds the speed range the controls may ask for (0.5 to 2; platform cannot import `PlaybackSpeed`, a test keeps them equal). `Pause`
 carries `immediate`: true for pauses the system forces (unplug, call), which skip the fade-out.
 `updatePosition` is silent: the live position for readers that ask (MPRIS `Position`); it is never
 signalled.
@@ -1160,15 +1159,17 @@ signalled.
 - Root: `Identity` Hilody, `DesktopEntry` `io.github.hilody.hilody`, `CanRaise` false,
   `CanQuit` false, `HasTrackList` false, empty scheme and MIME lists.
 - Player: `PlaybackStatus` (Stopped comes from the app state), `LoopStatus` (see Repeat mapping), `Shuffle`, `Volume`,
-  `Rate` (from the state's speed), `MinimumRate`/`MaximumRate` 1 (writes other than 1 and 0 are refused), `Position` (microseconds, live), `Can*`, `CanControl`.
+  `Rate` (from the state's speed), `MinimumRate`/`MaximumRate` 0.5 and 2 (`MediaRate`), `Position` (microseconds, live), `Can*`, `CanControl`.
   Metadata keys: `mpris:trackid` (object path of the entry), `mpris:length` (only when > 0),
   `xesam:title`, `xesam:artist` (array), `xesam:album`, `mpris:artUrl` (`file://` only, `#` and other
   characters escaped); empty strings are left out.
 - Every handler is guarded and replies at once; a throw answers `Failed`. Methods check their
   signatures (`InvalidArgs`) and post a command. `Seek` past the end is `Next`, before the start goes
   to the start, `SetPosition` is ignored for another track id or a position outside the track.
-  `Set`: `LoopStatus`, `Shuffle`, `Volume` are validated; `Rate` 1 is accepted, 0 pauses, anything else
-  is `InvalidArgs`; other properties are read-only.
+  `Set`: `LoopStatus`, `Shuffle`, `Volume` are validated; `Rate` 0 pauses, a negative or non-finite value or a non-double is
+  `InvalidArgs`, any other value is clamped to 0.5 to 2 and posted as `SetSpeed`, which the bridge sends to
+  `setSpeed` (the controller snaps it to 0.05); `PropertiesChanged` carries the new `Rate` once the speed
+  changed. Android has no speed command and the notification gets no speed button. Other properties are read-only.
 - Introspection marks `Position` and `CanControl` with `EmitsChangedSignal=false`; `Position` is never
   in `PropertiesChanged`. `Seeked` goes out after pending properties.
 - Loading: `PlaybackStatus` stays `Playing` (MPRIS has no loading status, Paused would show Play) and
