@@ -165,7 +165,6 @@
   "playbackRowPlay": "Phát bài này",
   "playbackRowPlayNext": "Phát tiếp theo",
   "playbackAskAi": "Hỏi AI",
-  "playbackSound": "Âm thanh",
   "playbackRemoveFromQueue": "Bỏ khỏi hàng đợi",
   "playbackQueueStale": "Bài này không còn trong hàng đợi",
   "playbackPickArtist": "Chọn nghệ sĩ",
@@ -462,6 +461,15 @@
   "@playbackSoundReplayGain": {
     "placeholders": {
       "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackSoundOpen": "Mở Âm thanh",
+  "playbackSoundOpenSpeed": "Mở Âm thanh, tốc độ {speed}",
+  "@playbackSoundOpenSpeed": {
+    "placeholders": {
+      "speed": {
         "type": "String"
       }
     }

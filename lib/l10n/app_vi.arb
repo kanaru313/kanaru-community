@@ -473,7 +473,6 @@
   "playbackRowPlay": "Phát bài này",
   "playbackRowPlayNext": "Phát tiếp theo",
   "playbackAskAi": "Hỏi AI",
-  "playbackSound": "Âm thanh",
   "playbackRemoveFromQueue": "Bỏ khỏi hàng đợi",
   "playbackQueueStale": "Bài này không còn trong hàng đợi",
   "playbackPickArtist": "Chọn nghệ sĩ",
@@ -770,6 +769,15 @@
   "@playbackSoundReplayGain": {
     "placeholders": {
       "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackSoundOpen": "Mở Âm thanh",
+  "playbackSoundOpenSpeed": "Mở Âm thanh, tốc độ {speed}",
+  "@playbackSoundOpenSpeed": {
+    "placeholders": {
+      "speed": {
         "type": "String"
       }
     }
@@ -3366,6 +3374,8 @@
     }
   },
   "settingsLibraryExcludedUndo": "Hoàn tác",
+  "settingsPlaybackOwnVolume": "Âm lượng riêng cho Hilody",
+  "settingsPlaybackOwnVolumeDesc": "Chỉnh mịn hơn và không đổi âm lượng của app khác. Nút âm lượng của máy vẫn chỉnh âm lượng hệ thống.",
   "sleepTimerHint": "Chạm một mục là bắt đầu ngay.",
   "sleepTimerCancel": "Huỷ",
   "sleepTimerSectionDuration": "Sau một khoảng",

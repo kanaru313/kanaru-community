@@ -1334,12 +1334,6 @@ abstract class AppLocalizations {
   /// **'Ask AI'**
   String get playbackAskAi;
 
-  /// No description provided for @playbackSound.
-  ///
-  /// In en, this message translates to:
-  /// **'Sound'**
-  String get playbackSound;
-
   /// No description provided for @playbackRemoveFromQueue.
   ///
   /// In en, this message translates to:
@@ -1721,6 +1715,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ReplayGain · {mode}'**
   String playbackSoundReplayGain(String mode);
+
+  /// No description provided for @playbackSoundOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Sound'**
+  String get playbackSoundOpen;
+
+  /// No description provided for @playbackSoundOpenSpeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Sound, speed {speed}'**
+  String playbackSoundOpenSpeed(String speed);
 
   /// No description provided for @libraryTabSongs.
   ///
@@ -6855,6 +6861,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Undo'**
   String get settingsLibraryExcludedUndo;
+
+  /// No description provided for @settingsPlaybackOwnVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Hilody\'s own volume'**
+  String get settingsPlaybackOwnVolume;
+
+  /// No description provided for @settingsPlaybackOwnVolumeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Finer control, and other apps\' volume stays as it is. The phone\'s volume buttons still change the system volume.'**
+  String get settingsPlaybackOwnVolumeDesc;
 
   /// No description provided for @sleepTimerHint.
   ///

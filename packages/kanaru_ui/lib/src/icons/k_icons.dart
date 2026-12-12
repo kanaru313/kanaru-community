@@ -239,6 +239,7 @@ abstract final class KIcons {
   static const IconData previousButton = FluentIcons.previous_24_regular;
   static const IconData crossfade = FluentIcons.arrow_swap_24_regular;
   static const IconData outputDevice = FluentIcons.headphones_24_regular;
+  static const IconData ownVolume = FluentIcons.speaker_settings_24_regular;
   static const IconData replayGain = FluentIcons.options_24_regular;
   static const IconData preamp = FluentIcons.add_circle_24_regular;
   static const IconData clipping = FluentIcons.shield_24_regular;

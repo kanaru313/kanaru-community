@@ -4,11 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../../l10n/gen/app_localizations.dart';
 import '../../../../playback/domain/replay_gain.dart';
+import '../../../../platform/state/system_audio_provider.dart';
+import '../../../../playback/state/playback_providers.dart';
 import '../../../../playback/state/playback_settings_providers.dart';
 import '../../../../playback/ui/sound/replay_gain_label.dart';
 import '../soon_row.dart';
 
-/// The sound block: output device (desktop, soon) and the ReplayGain rows.
+/// The sound block: the own-volume switch (where the system has a volume of
+/// its own), output device (desktop, soon) and the ReplayGain rows.
 /// Preamp and clipping are dimmed while ReplayGain is off. Every change is
 /// written at once.
 class PlaybackAudioSection extends ConsumerStatefulWidget {
@@ -85,9 +88,21 @@ class _PlaybackAudioSectionState extends ConsumerState<PlaybackAudioSection> {
     final preamp = snapReplayGainPreamp(ref.watch(replayGainPreampProvider));
     final clipping = ref.watch(replayGainPreventClippingProvider);
     final active = mode != ReplayGainMode.off;
+    final hasSystemVolume = ref.watch(systemAudioProvider).available;
     return SetupSection(
       title: Text(l10n.settingsPlaybackBlockSound),
       children: [
+        if (hasSystemVolume)
+          KSwitchRow(
+            leading: const Icon(KIcons.ownVolume),
+            title: Text(l10n.settingsPlaybackOwnVolume),
+            subtitle: Text(l10n.settingsPlaybackOwnVolumeDesc),
+            switchLabel: l10n.settingsPlaybackOwnVolume,
+            value: ref.watch(ownVolumeSettingProvider),
+            // Through the controller: the engine's level has to follow.
+            onChanged: (v) =>
+                ref.read(playerControllerProvider).setOwnVolume(v),
+          ),
         if (widget.desktop)
           SoonRow(
             icon: KIcons.outputDevice,

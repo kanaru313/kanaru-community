@@ -779,9 +779,6 @@ class AppLocalizationsVi extends AppLocalizations {
   String get playbackAskAi => 'Hỏi AI';
 
   @override
-  String get playbackSound => 'Âm thanh';
-
-  @override
   String get playbackRemoveFromQueue => 'Bỏ khỏi hàng đợi';
 
   @override
@@ -1058,6 +1055,14 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String playbackSoundReplayGain(String mode) {
     return 'ReplayGain · $mode';
+  }
+
+  @override
+  String get playbackSoundOpen => 'Mở Âm thanh';
+
+  @override
+  String playbackSoundOpenSpeed(String speed) {
+    return 'Mở Âm thanh, tốc độ $speed';
   }
 
   @override
@@ -4610,6 +4615,13 @@ class AppLocalizationsVi extends AppLocalizations {
 
   @override
   String get settingsLibraryExcludedUndo => 'Hoàn tác';
+
+  @override
+  String get settingsPlaybackOwnVolume => 'Âm lượng riêng cho Hilody';
+
+  @override
+  String get settingsPlaybackOwnVolumeDesc =>
+      'Chỉnh mịn hơn và không đổi âm lượng của app khác. Nút âm lượng của máy vẫn chỉnh âm lượng hệ thống.';
 
   @override
   String get sleepTimerHint => 'Chạm một mục là bắt đầu ngay.';

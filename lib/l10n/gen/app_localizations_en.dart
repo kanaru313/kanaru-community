@@ -852,9 +852,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get playbackAskAi => 'Ask AI';
 
   @override
-  String get playbackSound => 'Sound';
-
-  @override
   String get playbackRemoveFromQueue => 'Remove from queue';
 
   @override
@@ -1145,6 +1142,14 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String playbackSoundReplayGain(String mode) {
     return 'ReplayGain · $mode';
+  }
+
+  @override
+  String get playbackSoundOpen => 'Open Sound';
+
+  @override
+  String playbackSoundOpenSpeed(String speed) {
+    return 'Open Sound, speed $speed';
   }
 
   @override
@@ -5043,6 +5048,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsLibraryExcludedUndo => 'Undo';
+
+  @override
+  String get settingsPlaybackOwnVolume => 'Hilody\'s own volume';
+
+  @override
+  String get settingsPlaybackOwnVolumeDesc =>
+      'Finer control, and other apps\' volume stays as it is. The phone\'s volume buttons still change the system volume.';
 
   @override
   String get sleepTimerHint => 'Tap an item to start right away.';

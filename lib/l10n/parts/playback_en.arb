@@ -165,7 +165,6 @@
   "playbackRowPlay": "Play this track",
   "playbackRowPlayNext": "Play next",
   "playbackAskAi": "Ask AI",
-  "playbackSound": "Sound",
   "playbackRemoveFromQueue": "Remove from queue",
   "playbackQueueStale": "That track is no longer in the queue",
   "playbackPickArtist": "Choose an artist",
@@ -462,6 +461,15 @@
   "@playbackSoundReplayGain": {
     "placeholders": {
       "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "playbackSoundOpen": "Open Sound",
+  "playbackSoundOpenSpeed": "Open Sound, speed {speed}",
+  "@playbackSoundOpenSpeed": {
+    "placeholders": {
+      "speed": {
         "type": "String"
       }
     }
