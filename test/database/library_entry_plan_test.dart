@@ -28,11 +28,22 @@ void main() {
       'the trigger probe is a covering read of tracks_visible ($when)',
       () async {
         if (stats) await db.customStatement('ANALYZE');
-        final text = await explain(
-          'SELECT 1 FROM tracks v INDEXED BY tracks_visible '
-          'WHERE v.id = ?1 AND v.lib = 1',
-          [Variable.withInt(5)],
-        );
+        // The trigger's own text, so the planner's choice is what is checked.
+        final trigger = await db
+            .customSelect(
+              "SELECT sql FROM sqlite_master WHERE type = 'trigger' "
+              "AND name = 'playlist_entries_library_insert'",
+            )
+            .getSingle();
+        final probe = RegExp(
+          r'NOT EXISTS \((SELECT .*?)\)',
+          dotAll: true,
+        ).firstMatch(trigger.read<String>('sql'))![1]!;
+        expect(probe, contains('v.lib = 1'));
+        expect(probe, isNot(contains('INDEXED BY')));
+        final text = await explain(probe.replaceAll('new.track_id', '?1'), [
+          Variable.withInt(5),
+        ]);
         expect(text, contains('COVERING INDEX tracks_visible'), reason: text);
       },
     );
